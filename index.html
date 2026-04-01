@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Edu Voranmeldung</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at top, #e8f0ff, #f6f7fb);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 620px;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 6px;
+            color: #1e293b;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .section {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 1px solid #eef2f7;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin: 12px 0 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            margin-top: 22px;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        .success {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #16a34a;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>A-Edu Voranmeldung</h1>
+        <h1>Traun</h1>
+        <div class="subtitle">Bitte alle Felder vollständig ausfüllen</div>
+
+        <form id="form">
+
+            <div class="section">
+                <label>Eltern</label>
+
+                <div class="row">
+                    <input type="text" name="parentFirstName" placeholder="Vorname" required>
+                    <input type="text" name="parentLastName" placeholder="Nachname" required>
+                </div>
+
+                <label>Telefonnummer</label>
+                <input type="text" name="parentNr" placeholder="+43 ..." required>
+            </div>
+
+            <div class="section">
+                <label>Schüler/in</label>
+
+                <div class="row">
+                    <input type="text" name="studentFirstName" placeholder="Vorname" required>
+                    <input type="text" name="studentLastName" placeholder="Nachname" required>
+                </div>
+
+                <label>Geburtsdatum</label>
+                <input type="date" name="birthdate" required>
+
+                <div class="row">
+                    <div>
+                        <label>Geschlecht</label>
+                        <select name="gender" required>
+                            <option value="">Bitte wählen</option>
+                            <option>Männlich</option>
+                            <option>Weiblich</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Klasse</label>
+                        <select name="class" required>
+                            <option value="">Bitte wählen</option>
+                            <option>4–6 Jahre Kindergarten</option>
+                            <option>Ab 7 Grundbildung (Cüz)</option>
+                            <option>Quraanklasse</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit">Jetzt absenden</button>
+        </form>
+
+        <div class="success" id="successMsg">Erfolgreich gesendet ✓</div>
+    </div>
+
+    <script>
+        emailjs.init("16VpV5UuXHOxFAWHm");
+
+        const form = document.getElementById("form");
+        const successMsg = document.getElementById("successMsg");
+        const btn = document.querySelector("button");
+
+        let isSending = false;
+
+        function formatDate(dateString) {
+            if (!dateString) return "";
+            const date = new Date(dateString);
+            return date.toLocaleDateString("de-DE");
+        }
+
+        function getSendTime() {
+            const now = new Date();
+            return now.toLocaleString("de-DE");
+        }
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (isSending) return;
+
+            isSending = true;
+            btn.disabled = true;
+            btn.innerText = "Wird gesendet...";
+
+            const formData = {
+                parentFirstName: form.parentFirstName.value,
+                parentLastName: form.parentLastName.value,
+                parentNr: form.parentNr.value,
+                studentFirstName: form.studentFirstName.value,
+                studentLastName: form.studentLastName.value,
+                birthdate: formatDate(form.birthdate.value),
+                gender: form.gender.value,
+                class: form.class.value,
+                sendTime: getSendTime()
+            };
+
+            emailjs.send(
+                "service_8gig4dw",
+                "template_i1yyc41",
+                formData
+            ).then(() => {
+
+                successMsg.style.display = "block";
+                form.reset();
+
+            }).catch((err) => {
+                alert("Fehler beim Senden");
+                console.log(err);
+
+            }).finally(() => {
+                isSending = false;
+                btn.disabled = false;
+                btn.innerText = "Jetzt absenden";
+            });
+        });
+    </script>
+
+</body>
+
+</html>
